@@ -1,0 +1,21 @@
+{% for field in form %}
+  <div class="form-field {% if field.errors %}has-error{% endif %}">
+    <label {% if field.field.disabled %}for="id_{{ field.name }}_display"{% else %}for="id_{{ field.name }}"{% endif %}>{{ field.label }}{% if field.field.required and not field.field.disabled %} <span class="required">*</span>{% endif %}</label>
+    {% if field.field.disabled %}
+      {% if field.field.choices %}
+        {% for value, label in field.field.choices %}
+          {% if field.value == value %}<div class="form-control form-control-static" id="id_{{ field.name }}_display">{{ label }}</div>{% endif %}
+        {% endfor %}
+      {% else %}
+        <div class="form-control form-control-static" id="id_{{ field.name }}_display">{{ field.value|default:'—' }}</div>
+      {% endif %}
+    {% else %}
+      {{ field }}
+    {% endif %}
+    {% if field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
+    <div class="field-error" data-field="{{ field.name }}">
+      {% for error in field.errors %}<span>{{ error }}</span>{% endfor %}
+    </div>
+  </div>
+{% endfor %}
+<div class="field-error" data-field="__all__"></div>

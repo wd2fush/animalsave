@@ -1,0 +1,79 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}流浪动物救助站管理系统{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_head %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" href="/dashboard/">
+        <span class="brand-mark">PH</span>
+        <span class="brand-text">PawHaven <small>流浪动物救助站管理系统</small></span>
+      </a>
+      <nav class="main-nav">
+        <a href="/dashboard/" class="{% if request.path == '/dashboard/' %}active{% endif %}">工作台</a>
+        <div class="nav-dropdown">
+          <a href="/animals/" class="nav-trigger {% if request.path == '/species/' or request.path == '/animals/' %}active{% endif %}">档案管理 <span class="caret">▾</span></a>
+          <div class="dropdown-menu">
+            <a href="/species/" class="{% if request.path == '/species/' %}active{% endif %}">动物种类</a>
+            <a href="/animals/" class="{% if request.path == '/animals/' %}active{% endif %}">动物档案</a>
+            {% if request.user.profile.role == 'admin' %}<a href="/animals/template/">下载导入模板</a>{% endif %}
+          </div>
+        </div>
+        {% if request.user.is_authenticated %}
+        <a href="/adoptions/" class="{% if request.path == '/adoptions/' %}active{% endif %}">领养申请</a>
+        {% endif %}
+        <a href="/statistics/" class="{% if request.path == '/statistics/' %}active{% endif %}">数据分析</a>
+        {% if request.user.profile.role == 'admin' %}
+        <a href="/logs/" class="{% if request.path == '/logs/' %}active{% endif %}">操作日志</a>
+        {% endif %}
+      </nav>
+      <div class="header-user">
+        {% if request.user.is_authenticated %}
+        <span class="user-name">{{ request.user.username }}</span>
+        <span class="role-badge">{{ request.user.profile.get_role_display|default:'普通用户' }}</span>
+        <form method="post" action="/logout/" class="logout-form">{% csrf_token %}
+          <button type="submit" class="link-button">退出</button>
+        </form>
+        {% else %}
+        <a class="btn btn-ghost btn-sm" href="/login/">登录</a>
+        <a class="btn btn-primary btn-sm" href="/register/">注册</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div class="modal-overlay" id="commonModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">编辑</h3>
+        <button type="button" class="icon-button" data-action="close-modal" aria-label="关闭">×</button>
+      </div>
+      <form id="modalForm" method="post" enctype="multipart/form-data" data-save-url="">
+        {% csrf_token %}
+        <div class="modal-body">
+          {% block modal_form %}{% endblock %}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-action="close-modal">取消</button>
+          <button type="submit" class="btn btn-primary" id="modalSubmit">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="{% static 'js/app.js' %}?v=20261126c"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,83 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 - PawHaven 流浪动物救助站</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/auth-portal.css' %}">
+</head>
+<body class="portal-auth">
+  <header class="portal-auth-nav">
+    <a class="portal-brand" href="/">
+      <span class="portal-brand-mark">PH</span>
+      <span class="portal-brand-text">PawHaven<small>流浪动物救助站管理系统</small></span>
+    </a>
+    <nav>
+      <a class="btn btn-ghost btn-sm" href="/">返回首页</a>
+      <a class="btn btn-primary btn-sm" href="/register/">注册账号</a>
+    </nav>
+  </header>
+
+  <main class="portal-auth-main">
+    <!-- 左侧：品牌主视觉 + 科普 -->
+    <section class="portal-showcase">
+      <img class="portal-showcase-img" src="/media/animals/real/橘猫.jpg" alt="等待领养的流浪动物">
+      <div class="portal-showcase-body">
+        <span class="portal-showcase-kicker">PawHaven · 流浪动物救助站</span>
+        <h1>给流浪的它们<br><em>一个温暖的家</em></h1>
+        <p>登录后可维护动物档案、登记领养申请、跟踪审核状态。每一次登记，都是一次生命的转机。</p>
+        <ul class="portal-knowledge">
+          <li><span class="portal-kn-badge">01</span><span>TNR（捕捉-绝育-放归）是科学控制流浪动物数量的有效方式</span></li>
+          <li><span class="portal-kn-badge">02</span><span>科学投喂需定点定时、保持水源清洁并及时清理残渣</span></li>
+          <li><span class="portal-kn-badge">03</span><span>领养前请评估居住、时间与经济能力，做好长期陪伴的准备</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 右侧：登录表单 -->
+    <section class="portal-form-card">
+      <h2>账号登录</h2>
+      <p class="portal-subtitle">请输入账号、密码与图片验证码</p>
+      <form id="loginForm" method="post" autocomplete="off">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="form-field">
+          <label for="loginUsername">用户名</label>
+          <input id="loginUsername" class="form-control" name="username" placeholder="请输入用户名" autocomplete="username">
+          <div class="field-error" data-field="username"></div>
+        </div>
+        <div class="form-field">
+          <label for="loginPassword">密码</label>
+          <input id="loginPassword" class="form-control" type="password" name="password" placeholder="请输入密码" autocomplete="current-password">
+          <div class="field-error" data-field="password"></div>
+        </div>
+        <div class="form-field">
+          <label for="loginCaptcha">图片验证码</label>
+          <div class="captcha-row">
+            <input id="loginCaptcha" class="form-control" name="captcha" placeholder="请输入右侧字符" maxlength="6">
+            <img id="captchaImage" class="captcha-image" src="/captcha/" alt="验证码" title="点击可刷新">
+            <button type="button" id="refreshCaptcha" class="btn btn-ghost btn-sm">换一张</button>
+          </div>
+          <div class="field-error" data-field="captcha"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="loginSubmit">登 录</button>
+        <div class="auth-tip">
+          <span>还没有账号？</span>
+          <a href="/register/">立即注册</a>
+        </div>
+        <div class="auth-tip">
+          <span>演示账号：</span>
+          <code>admin / admin123456</code>（管理员）
+          <code>staff / staff123456</code>（普通用户）
+        </div>
+      </form>
+      <div class="portal-home-link">想先逛逛？<a href="/">返回门户首页</a></div>
+    </section>
+  </main>
+
+  <footer class="portal-auth-footer">PawHaven 流浪动物救助站 · 用爱终结流浪</footer>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

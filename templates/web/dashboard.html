@@ -1,0 +1,198 @@
+{% extends "layout/base.html" %}
+{% load static %}
+{% block title %}首页 - PawHaven{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<div class="home-page">
+  <!-- Hero 主视觉 -->
+  <section class="home-hero">
+    <div class="home-hero-copy">
+      <span class="hero-kicker"><span class="kicker-dot"></span> PawHaven · 流浪动物救助站</span>
+      <h1 class="hero-title">给流浪的它们<br><em>一个温暖的家</em></h1>
+      <p class="hero-desc">每一次登记，都是一次生命的转机。我们记录每一只流浪动物的救助故事，连接愿意伸出援手的你。了解科学救助知识，参与领养，让更多毛茸茸的生命不再漂泊。</p>
+      <div class="hero-actions">
+        {% if authenticated %}
+        <button type="button" class="btn btn-primary btn-lg" data-action="open-modal" data-title="新增领养申请" data-save-url="/adoptions/save/">我要领养</button>
+        <a class="btn-outline" href="/animals/">认识在册动物</a>
+        {% else %}
+        <a class="btn btn-primary btn-lg" href="/login/">登录查看更多</a>
+        <a class="btn-outline" href="/register/">免费注册账号</a>
+        {% endif %}
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>{{ animal_count }}</strong><span>在册动物</span></div>
+        <div class="hero-stat"><strong>{{ category_count }}</strong><span>动物种类</span></div>
+        {% if authenticated %}
+        <div class="hero-stat"><strong>{{ application_count }}</strong><span>{{ application_scope }}</span></div>
+        <div class="hero-stat"><strong>{{ pending_count }}</strong><span>待审核</span></div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="home-hero-visual">
+      <div class="photo-frame photo-cat"><img src="/media/animals/real/橘猫.jpg" alt="等待领养的橘猫"></div>
+      <div class="photo-frame photo-dog"><img src="/media/animals/real/中华田园犬.jpg" alt="等待领养的中华田园犬"></div>
+      <div class="hero-note">
+        <span class="note-mark">&#9829;</span>
+        <div><strong>用爱终结流浪</strong><small>每一次领养，都是一次重生</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 救助小课堂 -->
+  <section class="home-section">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">救助小课堂</span>
+        <h2>关于流浪动物，你应该知道</h2>
+        <p>科学救助，从了解开始</p>
+      </div>
+      <a class="text-link" href="/login/">登录参与 →</a>
+    </div>
+    <div class="knowledge-grid">
+      <article class="knowledge-card">
+        <span class="knowledge-no">01</span>
+        <h3>认识 TNR</h3>
+        <p>捕捉、绝育、放归，是目前公认最人道且有效的流浪动物数量管理方式，能从源头减少无序繁殖带来的痛苦。</p>
+        <span class="knowledge-tag">科学救助</span>
+      </article>
+      <article class="knowledge-card">
+        <span class="knowledge-no">02</span>
+        <h3>科学投喂</h3>
+        <p>定点、定时、适量投喂，保持水源清洁。投喂后请及时清理残渣，避免影响环境卫生与动物健康。</p>
+        <span class="knowledge-tag">日常关怀</span>
+      </article>
+      <article class="knowledge-card">
+        <span class="knowledge-no">03</span>
+        <h3>领养前自检</h3>
+        <p>评估居住环境、时间精力与经济能力，与家人达成一致。领养是一份长期承诺，请做好准备再出发。</p>
+        <span class="knowledge-tag">领养指南</span>
+      </article>
+      <article class="knowledge-card">
+        <span class="knowledge-no">04</span>
+        <h3>发现受伤动物</h3>
+        <p>不要盲目徒手接触，先用纸箱温和安置，尽快联系救助站或专业兽医，让我们共同守护它的安全。</p>
+        <span class="knowledge-tag">应急处理</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- 救助流程 -->
+  <section class="home-section">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">领养流程</span>
+        <h2>从相遇到相守</h2>
+        <p>规范的流程，是为了给每一份善意一个可靠的归宿</p>
+      </div>
+    </div>
+    <div class="process-flow">
+      <div class="process-step"><span class="step-no">1</span><strong>发现上报</strong><small>记录位置与健康状况</small></div>
+      <div class="process-step"><span class="step-no">2</span><strong>接收入站</strong><small>体检、驱虫与建档</small></div>
+      <div class="process-step"><span class="step-no">3</span><strong>科学寄养</strong><small>照顾与社会化训练</small></div>
+      <div class="process-step"><span class="step-no">4</span><strong>领养审核</strong><small>匹配合适的领养人</small></div>
+      <div class="process-step"><span class="step-no">5</span><strong>回访跟踪</strong><small>持续关注适应情况</small></div>
+    </div>
+  </section>
+
+  {% if authenticated %}
+  <!-- 系统概况：仅登录用户可见 -->
+  <section class="home-section">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">救助站概况</span>
+        <h2>数据看板</h2>
+        <p>欢迎回来，{{ request.user.username }}（{{ role_name }}）。以下是{{ application_scope }}的实时概况。</p>
+      </div>
+      <a class="text-link" href="/statistics/">查看统计 →</a>
+    </div>
+    <section class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">在册动物</div>
+        <div class="stat-value">{{ animal_count }}</div>
+        <div class="stat-foot">共 {{ category_count }} 个种类</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">{{ application_scope }}</div>
+        <div class="stat-value">{{ application_count }}</div>
+        <div class="stat-foot">{% if is_admin %}全部历史申请{% else %}我提交的全部申请{% endif %}</div>
+      </div>
+      <div class="stat-card accent-orange">
+        <div class="stat-label">待审核</div>
+        <div class="stat-value">{{ pending_count }}</div>
+        <div class="stat-foot">需要志愿者跟进</div>
+      </div>
+      <div class="stat-card accent-green">
+        <div class="stat-label">已通过</div>
+        <div class="stat-value">{{ approved_count }}</div>
+        <div class="stat-foot">进入接走流程</div>
+      </div>
+    </section>
+  </section>
+
+  <!-- 最近动态：仅登录用户可见 -->
+  <section class="home-section">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">最新动态</span>
+        <h2>{{ application_scope }} · 最近申请</h2>
+      </div>
+      <a class="text-link" href="/adoptions/">查看全部 →</a>
+    </div>
+    <section class="panel">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>动物</th><th>领养人</th><th>申请日期</th><th>回访日期</th><th>状态</th><th>领养理由</th></tr>
+          </thead>
+          <tbody>
+            {% for record in recent_applications %}
+            <tr>
+              <td class="strong">{{ record.animal.name }}</td>
+              <td>{{ record.adopter_name|default:record.user.username }}</td>
+              <td>{{ record.apply_date }}</td>
+              <td>{{ record.follow_up_date }}</td>
+              <td><span class="status status-{{ record.status }}">{{ record.get_status_display }}</span></td>
+              <td>{{ record.reason|default:'—' }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="empty-row">暂无领养申请，点击上方「我要领养」开始登记。</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+  {% else %}
+  <!-- 游客：公开动物展示，不涉及任何申请与领养人信息 -->
+  <section class="home-section">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">等待领养</span>
+        <h2>它们正在等一个家</h2>
+        <p>每一只动物都在等待一个愿意陪伴它一生的你</p>
+      </div>
+      <a class="text-link" href="/login/?next=/animals/">登录后了解更多 →</a>
+    </div>
+    <div class="featured-grid">
+      {% for animal in featured_animals %}
+      <article class="featured-card">
+        <div class="featured-photo"><img src="{{ animal.image.url }}" alt="{{ animal.name }}"></div>
+        <div class="featured-body">
+          <strong>{{ animal.name }}</strong>
+          <span>{{ animal.category.name }} · {{ animal.breed|default:'混血宝贝' }}</span>
+          <span class="featured-meta">{{ animal.get_gender_display }} · {{ animal.get_health_status_display }}</span>
+        </div>
+      </article>
+      {% empty %}
+      <div class="featured-empty">档案照片整理中，欢迎登录后浏览完整动物档案。</div>
+      {% endfor %}
+    </div>
+    <div class="visitor-cta">
+      <span>喜欢上它们了？登录后即可查看完整动物档案与更多故事。</span>
+      <a class="btn btn-primary" href="/login/">登录查看更多</a>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block modal_form %}{% if form %}{% include "includes/form_fields.html" with form=form %}{% endif %}{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "layout/base.html" %}
+{% load static %}
+{% block title %}数据分析 - PawHaven{% endblock %}
+{% block extra_head %}<script src="{% static 'vendor/echarts.min.js' %}"></script>{% endblock %}
+{% block content %}
+<div class="page-container">
+  <div class="page-heading">
+    <div>
+      <h1>数据分析</h1>
+      <p>所有图表数据均由数据库实时聚合统计生成。</p>
+    </div>
+    <div class="heading-actions">
+      <label class="select-label" for="monthsSelect">统计周期</label>
+      <select id="monthsSelect" class="form-control inline-select">
+        <option value="3">近 3 个月</option>
+        <option value="6" selected>近 6 个月</option>
+        <option value="12">近 12 个月</option>
+      </select>
+    </div>
+  </div>
+
+  <section class="stat-grid" id="statsSummary">
+    <div class="stat-card"><div class="stat-label">在册动物</div><div class="stat-value" id="sumAnimal">—</div></div>
+    <div class="stat-card"><div class="stat-label">领养申请总数</div><div class="stat-value" id="sumApplication">—</div></div>
+    <div class="stat-card accent-orange"><div class="stat-label">待审核申请</div><div class="stat-value" id="sumPending">—</div></div>
+    <div class="stat-card accent-green">
+      <div class="stat-label">今日新增</div>
+      <div class="stat-value" id="sumToday">—</div>
+      <div class="stat-foot" id="sumTodayDetail">动物 — · 申请 —</div>
+    </div>
+  </section>
+
+  <section class="chart-grid">
+    <div class="chart-card">
+      <h3>各种类动物数量</h3>
+      <p>柱状图 · 按动物种类聚合</p>
+      <div id="chartCategory" class="chart"></div>
+    </div>
+    <div class="chart-card">
+      <h3>申请状态占比</h3>
+      <p>饼图 · 按申请状态聚合</p>
+      <div id="chartStatus" class="chart"></div>
+    </div>
+    <div class="chart-card chart-card-wide">
+      <h3>领养申请月度趋势</h3>
+      <p>折线图 · 按申请日期月份聚合</p>
+      <div id="chartTrend" class="chart chart-wide"></div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/stats.js' %}"></script>{% endblock %}

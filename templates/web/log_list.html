@@ -1,0 +1,42 @@
+{% extends "layout/base.html" %}
+{% block title %}操作日志 - PawHaven{% endblock %}
+{% block content %}
+<div class="page-container">
+  <div class="page-heading">
+    <div>
+      <h1>操作日志</h1>
+      <p>记录谁在什么时间对哪条数据进行了新增、编辑、删除或导入操作。仅展示最近 100 条日志。</p>
+    </div>
+  </div>
+  <section class="panel" id="listContainer">
+    <div class="panel-head">
+      <h2>日志列表</h2>
+      <form class="search-form" data-role="search-form">
+        <input type="text" name="keyword" value="{{ keyword }}" placeholder="搜索操作人 / 模块 / 对象" class="search-input">
+        <button type="submit" class="btn btn-primary btn-sm">搜索</button>
+        {% if keyword %}<a class="btn btn-ghost btn-sm" href="/logs/" data-page-url="/logs/">重置</a>{% endif %}
+      </form>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>时间</th><th>操作人</th><th>操作</th><th>模块</th><th>对象</th><th>IP</th></tr></thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td>{{ log.created_at|date:'Y-m-d H:i:s' }}</td>
+            <td class="strong">{{ log.user.username|default:'系统' }}</td>
+            <td><span class="tag">{{ log.action }}</span></td>
+            <td>{{ log.model_name }}</td>
+            <td class="truncate">{{ log.object_desc }}</td>
+            <td class="muted">{{ log.ip|default:'—' }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="empty-row">暂无操作日志。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+  </section>
+</div>
+{% endblock %}

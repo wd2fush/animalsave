@@ -1,0 +1,74 @@
+{% extends "layout/base.html" %}
+{% block title %}领养申请 - PawHaven{% endblock %}
+{% block content %}
+<div class="page-container">
+  <div class="page-heading">
+    <div>
+      <h1>领养申请</h1>
+      <p>登记领养意向，新增申请自动关联当前登录用户。{% if not is_admin %}当前仅显示你提交的申请。{% endif %}</p>
+    </div>
+    <div class="heading-actions">
+      <button type="button" class="btn btn-primary" data-action="open-modal" data-title="新增领养申请" data-save-url="/adoptions/save/">+ 新增申请</button>
+      <button type="button" class="btn btn-danger batch-delete-btn" data-action="batch-delete" data-batch-url="/adoptions/batch-delete/" data-label="领养申请" disabled>批量删除<span class="batch-count"></span></button>
+      <button type="button" class="btn btn-ghost batch-clear-btn" data-action="clear-selection" disabled>取消选择</button>
+    </div>
+  </div>
+
+  <section class="panel" id="listContainer">
+    <div class="panel-head">
+      <h2>申请列表</h2>
+      <form class="search-form" data-role="search-form">
+        <input type="text" name="keyword" value="{{ keyword }}" placeholder="搜索动物 / 登记人 / 领养人 / 电话" class="search-input">
+        <select name="status" class="search-select">
+          <option value="">全部状态</option>
+          {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">筛选</button>
+        {% if keyword or status_filter %}<a class="btn btn-ghost btn-sm" href="/adoptions/" data-page-url="/adoptions/">重置</a>{% endif %}
+      </form>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th class="check-col"><input type="checkbox" class="check-all" aria-label="全选本页"></th><th>ID</th><th>申请动物</th><th>登记人</th><th>领养人信息</th><th>申请日期</th><th>回访日期</th><th>状态</th><th>领养理由</th><th class="align-right">操作</th></tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td class="check-col"><input type="checkbox" class="row-check" value="{{ item.id }}" aria-label="选择 {{ item.animal.name }} 的申请"></td>
+            <td class="muted">#{{ item.id }}</td>
+            <td class="strong">{{ item.animal.name }}</td>
+            <td>{{ item.user.username }}</td>
+            <td>
+              <div class="strong">{{ item.adopter_name|default:'—' }}</div>
+              <div class="muted adopter-meta">
+                {{ item.adopter_phone|default:'—' }}
+                {% if item.adopter_gender %}<span>· {{ item.get_adopter_gender_display }}</span>{% endif %}
+                {% if item.adopter_age %}<span>· {{ item.adopter_age }}岁</span>{% endif %}
+              </div>
+            </td>
+            <td>{{ item.apply_date }}</td>
+            <td>{{ item.follow_up_date }}</td>
+            <td><span class="status status-{{ item.status }}">{{ item.get_status_display }}</span></td>
+            <td class="truncate">{{ item.reason|default:'—' }}</td>
+            <td class="align-right">
+              {% if is_admin or item.user_id == request.user.id %}
+              <button type="button" class="btn btn-text" data-action="edit-row" data-id="{{ item.id }}">编辑</button>
+              <button type="button" class="btn btn-text btn-danger" data-action="delete-row" data-id="{{ item.id }}" data-name="{{ item.animal.name }}">删除</button>
+              {% else %}<span class="muted">—</span>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="10" class="empty-row">没有匹配的领养申请。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+    {{ rows_json|json_script:"rows-data" }}
+  </section>
+</div>
+{% endblock %}
+{% block modal_form %}{% include "includes/form_fields.html" with form=form %}{% endblock %}

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Django
+db.sqlite3
+staticfiles/
+media/
+
+# 环境与密钥
+.env
+.venv/
+venv/
+
+# IDE / 工具
+.idea/
+.vscode/
+.workbuddy/
+.DS_Store
+Thumbs.db

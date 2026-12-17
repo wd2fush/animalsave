@@ -1,0 +1,16 @@
+{% if pagination.total_count %}
+<div class="list-footer">
+  <span class="list-total">共 {{ pagination.total_count }} 条记录，第 {{ pagination.current }} / {{ pagination.total_pages }} 页</span>
+  <nav class="pagination" aria-label="分页导航">
+    {% if pagination.has_previous %}<a href="{{ pagination.previous_url }}" data-page-url="{{ pagination.previous_url }}">上一页</a>{% endif %}
+    {% for item in pagination.items %}
+      {% if item.ellipsis %}
+        <span class="ellipsis">…</span>
+      {% else %}
+        <a href="{{ item.url }}" data-page-url="{{ item.url }}" class="{% if item.active %}active{% endif %}">{{ item.num }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if pagination.has_next %}<a href="{{ pagination.next_url }}" data-page-url="{{ pagination.next_url }}">下一页</a>{% endif %}
+  </nav>
+</div>
+{% endif %}

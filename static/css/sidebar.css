@@ -1,0 +1,230 @@
+/* PawHaven 左侧导航栏：覆盖 base.html 的顶部横条，仅管理页面生效。
+   登录/注册为独立门户页，不引入本文件，不受影响。 */
+
+:root {
+  --sb-width: 228px;
+  --sb-bg: #1b2942;
+  --sb-bg-2: #24365a;
+  --sb-text: #c7d3e8;
+  --sb-active: #ffffff;
+}
+
+/* ---------- 侧边栏容器 ---------- */
+.app-header {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: var(--sb-width);
+  z-index: 30;
+  background: linear-gradient(165deg, var(--sb-bg) 0%, var(--sb-bg-2) 100%);
+  border-bottom: 0;
+  box-shadow: 2px 0 18px rgba(20, 34, 58, 0.18);
+}
+.header-inner {
+  max-width: none;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+/* ---------- 品牌区 ---------- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 88px;
+  padding: 0 22px;
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+.brand:hover { color: #fff; }
+.brand-mark {
+  width: 40px; height: 40px; border-radius: 11px;
+  background: linear-gradient(135deg, #4e9af0, #2f6fdb);
+  font-size: 16px;
+  box-shadow: 0 4px 12px rgba(47, 111, 219, 0.4);
+}
+.brand-text { font-size: 17px; }
+.brand-text small { color: #9fb2d2; font-size: 10px; }
+
+/* ---------- 竖向导航 ---------- */
+.main-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  height: auto;
+  flex: 1;
+  padding: 20px 12px;
+  overflow-y: auto;
+}
+.main-nav > a, .nav-trigger {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: var(--sb-text);
+  font-weight: 500;
+  font-size: 14px;
+  transition: background .18s, color .18s;
+}
+.main-nav > a::before, .nav-trigger::before {
+  content: "";
+  width: 20px;
+  text-align: center;
+  margin-right: 12px;
+  font-size: 15px;
+  opacity: 0.85;
+}
+.main-nav > a:hover, .nav-trigger:hover,
+.main-nav > a.active, .nav-trigger.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--sb-active);
+}
+.main-nav > a.active, .nav-trigger.active {
+  box-shadow: inset 3px 0 0 #e39a2b;
+}
+
+/* 各项图标 */
+.main-nav > a[href="/dashboard/"]::before { content: "\2302"; }
+.nav-trigger::before { content: "\25a4"; }
+.main-nav > a[href="/adoptions/"]::before { content: "\2665"; }
+.main-nav > a[href="/statistics/"]::before { content: "\25e9"; }
+.main-nav > a[href="/logs/"]::before { content: "\2261"; }
+
+/* ---------- 档案管理：侧边栏内常驻竖排二级菜单 ---------- */
+.nav-dropdown {
+  position: static;
+  height: auto;
+  display: block;
+  width: 100%;
+}
+.caret { margin-left: auto; font-size: 10px; opacity: 0.6; }
+.dropdown-menu {
+  display: block;
+  position: static;
+  min-width: 0;
+  margin: 2px 0 6px;
+  padding: 2px 0 2px 14px;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0;
+  box-shadow: none;
+}
+.nav-dropdown:hover .dropdown-menu { display: block; }
+.dropdown-menu a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  color: var(--sb-text);
+  font-size: 13px;
+  opacity: 0.9;
+  transition: background .18s, color .18s;
+}
+.dropdown-menu a::before {
+  content: "";
+  position: absolute;
+  left: -14px; top: 50%;
+  width: 8px; height: 1px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.dropdown-menu a:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.dropdown-menu a.active { color: #fff; font-weight: 600; }
+.dropdown-menu a.active::before { background: #e39a2b; height: 2px; }
+
+/* ---------- 用户区置底 ---------- */
+.header-user {
+  margin-left: 0;
+  padding: 16px 18px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.user-name { font-size: 14px; color: #fff; }
+.role-badge { background: rgba(255, 255, 255, 0.15); color: #dbe7ff; }
+.logout-form { width: 100%; }
+.link-button { color: #9fb2d2; }
+.link-button:hover { color: #ff9c98; }
+.header-user .btn-ghost { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.25); color: #fff; }
+.header-user .btn-primary { width: 100%; }
+
+/* ---------- 主内容区右移 ---------- */
+.app-main {
+  margin-left: var(--sb-width);
+  min-height: 100vh;
+}
+
+/* ---------- 窄屏：退回顶部横条 ---------- */
+@media (max-width: 1000px) {
+  .app-header {
+    position: sticky;
+    top: 0; left: auto; bottom: auto;
+    width: 100%;
+    height: auto;
+  }
+  .header-inner {
+    min-height: 64px;
+    height: auto;
+    padding: 0 18px;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand {
+    height: auto;
+    padding: 0;
+    border-bottom: 0;
+  }
+  .brand-mark { width: 34px; height: 34px; }
+  .main-nav {
+    order: 3;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 0;
+    overflow-x: auto;
+  }
+  .main-nav > a, .nav-trigger { height: 36px; white-space: nowrap; }
+  .main-nav > a::before, .nav-trigger::before { display: none; }
+  .main-nav > a.active, .nav-trigger.active { box-shadow: none; }
+  .nav-dropdown { position: relative; width: auto; height: 36px; }
+  .dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 38px; left: 0;
+    min-width: 158px;
+    margin: 0;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+  }
+  .nav-dropdown:hover .dropdown-menu { display: block; }
+  .dropdown-menu a { height: auto; padding: 8px 10px; color: #4a566a; }
+  .dropdown-menu a.active { color: var(--primary); }
+  .dropdown-menu a::before { display: none; }
+  .header-user {
+    margin-left: auto;
+    padding: 0;
+    border-top: 0;
+    flex-direction: row;
+    align-items: center;
+  }
+  .app-main { margin-left: 0; min-height: calc(100vh - 64px); }
+}

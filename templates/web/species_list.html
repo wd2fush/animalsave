@@ -1,0 +1,88 @@
+{% extends "layout/base.html" %}
+{% block title %}动物种类 - PawHaven{% endblock %}
+{% block content %}
+<div class="page-container">
+  <div class="page-heading">
+    <div>
+      <h1>动物种类</h1>
+      <p>维护救助动物的种类基础数据，支持新增、编辑与删除。</p>
+    </div>
+    <div class="heading-actions">
+      {% if can_manage %}
+      <button type="button" class="btn btn-primary" data-action="open-modal" data-title="新增种类" data-save-url="/species/save/">+ 新增种类</button>
+      <button type="button" class="btn btn-danger batch-delete-btn" data-action="batch-delete" data-batch-url="/species/batch-delete/" data-label="种类" disabled>批量删除<span class="batch-count"></span></button>
+      <button type="button" class="btn btn-ghost batch-clear-btn" data-action="clear-selection" disabled>取消选择</button>
+      <button type="button" class="btn btn-ghost" data-action="open-import">Excel 批量导入</button>
+      {% else %}
+      <span class="readonly-hint">只读查看，管理操作需管理员权限</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="panel" id="listContainer">
+    <div class="panel-head">
+      <h2>种类列表</h2>
+      <form class="search-form" data-role="search-form">
+        <input type="text" name="keyword" value="{{ keyword }}" placeholder="搜索种类名称或编码" class="search-input">
+        <button type="submit" class="btn btn-primary btn-sm">搜索</button>
+        {% if keyword %}<a class="btn btn-ghost btn-sm" href="/species/" data-page-url="/species/">重置</a>{% endif %}
+      </form>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th class="check-col"><input type="checkbox" class="check-all" aria-label="全选本页"></th><th>ID</th><th>种类名称</th><th>种类编码</th><th>种类说明</th><th>创建时间</th><th class="align-right">操作</th></tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td class="check-col"><input type="checkbox" class="row-check" value="{{ item.id }}" aria-label="选择 {{ item.name }}"></td>
+            <td class="muted">#{{ item.id }}</td>
+            <td class="strong">{{ item.name }}</td>
+            <td><code>{{ item.code }}</code></td>
+            <td class="truncate">{{ item.description|default:'—' }}</td>
+            <td>{{ item.created_at|date:'Y-m-d H:i' }}</td>
+            <td class="align-right">
+              {% if can_manage %}
+              <button type="button" class="btn btn-text" data-action="edit-row" data-id="{{ item.id }}">编辑</button>
+              <button type="button" class="btn btn-text btn-danger" data-action="delete-row" data-id="{{ item.id }}" data-name="{{ item.name }}">删除</button>
+              {% else %}<span class="muted">—</span>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="empty-row">没有匹配的种类数据。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+    {{ rows_json|json_script:"rows-data" }}
+  </section>
+</div>
+
+<div class="modal-overlay" id="importModal" hidden>
+  <div class="modal-dialog modal-small" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h3>Excel 批量导入动物种类</h3>
+      <button type="button" class="icon-button" data-action="close-import" aria-label="关闭">×</button>
+    </div>
+    <form id="importForm" method="post" enctype="multipart/form-data" data-import-url="/species/import/">
+      {% csrf_token %}
+      <div class="modal-body">
+        <p class="modal-hint">表头需包含：种类名称、种类编码；可选列：种类说明。名称或编码已存在的数据会自动跳过。</p>
+        <div class="form-field">
+          <label for="importFile">选择 Excel 文件 <span class="required">*</span></label>
+          <input id="importFile" class="form-control" type="file" name="file" accept=".xlsx,.xlsm">
+          <div class="field-error" data-field="file"></div>
+        </div>
+        <a class="text-link" href="/species/template/">下载标准模板</a>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-action="close-import">取消</button>
+        <button type="submit" class="btn btn-primary">开始导入</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block modal_form %}{% include "includes/form_fields.html" with form=form %}{% endblock %}
